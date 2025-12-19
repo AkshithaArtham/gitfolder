@@ -2,6 +2,8 @@
 
 using System.Collections.Generic;
 
+using System.Linq;
+
 
 namespace PatientAppointmentSystem
 
@@ -15,7 +17,7 @@ namespace PatientAppointmentSystem
 
         {
 
-            public int Id { get; set; } // New: Unique ID for deletion
+            public int Id { get; set; }
 
             public string PatientName { get; set; }
 
@@ -30,7 +32,7 @@ namespace PatientAppointmentSystem
 
         static List<Appointment> appointments = new List<Appointment>();
 
-        static int nextId = 1; // Auto-incrementing ID
+        static int nextId = 1;
 
 
         static void Main(string[] args)
@@ -44,6 +46,7 @@ namespace PatientAppointmentSystem
 
             bool running = true;
 
+
             while (running)
 
             {
@@ -52,18 +55,28 @@ namespace PatientAppointmentSystem
 
                 Console.WriteLine("=== Patient Appointment System (HCA Healthcare Demo) ===");
 
+                Console.WriteLine("Welcome to HCA Healthcare Patient Appointment System");
+
+                Console.WriteLine("Current date: " + DateTime.Today.ToLongDateString());
+
+                Console.WriteLine();
+
                 Console.WriteLine("1. Add Appointment");
 
                 Console.WriteLine("2. View All Appointments");
 
                 Console.WriteLine("3. Delete Appointment");
 
-                Console.WriteLine("4. Exit");
+                Console.WriteLine("4. Search Appointments by Patient Name");
 
-                Console.Write("Enter your choice: ");
+                Console.WriteLine("5. Exit");
+
+                Console.Write("Enter your choice (1-5): ");
 
 
                 string choice = Console.ReadLine();
+
+
                 switch (choice)
 
                 {
@@ -88,9 +101,15 @@ namespace PatientAppointmentSystem
 
                     case "4":
 
-                        Console.Write("Are you sure you want to exit? (y/n): ");
+                        SearchByPatientName();
 
-                        if (Console.ReadLine().ToLower() == "y")
+                        break;
+
+                    case "5":
+
+                        Console.Write("\nAre you sure you want to exit? (y/n): ");
+
+                        if (Console.ReadLine().Trim().ToLower() == "y")
 
                             running = false;
 
@@ -98,7 +117,9 @@ namespace PatientAppointmentSystem
 
                     default:
 
-                        Console.WriteLine("Invalid choice. Press any key...");
+                        Console.WriteLine("\nInvalid choice. Please select 1-5.");
+
+                        Console.WriteLine("Press any key to continue...");
 
                         Console.ReadKey();
 
@@ -109,7 +130,11 @@ namespace PatientAppointmentSystem
             }
 
 
-            Console.WriteLine("Thank you for using the system. Goodbye!");
+            Console.WriteLine("\nThank you for using the Patient Appointment System. Goodbye!");
+
+            Console.WriteLine("Press any key to close...");
+
+            Console.ReadKey();
 
         }
 
@@ -121,14 +146,27 @@ namespace PatientAppointmentSystem
             Console.Clear();
 
             Console.WriteLine("--- Add New Appointment ---");
+
+
             Console.Write("Patient Name: ");
 
-            string patientName = Console.ReadLine();
+            string patientName = Console.ReadLine().Trim();
+
+
+            while (string.IsNullOrWhiteSpace(patientName))
+
+            {
+
+                Console.Write("Patient name cannot be empty. Try again: ");
+
+                patientName = Console.ReadLine().Trim();
+
+            }
 
 
             Console.Write("Doctor Name: ");
 
-            string doctorName = Console.ReadLine();
+            string doctorName = Console.ReadLine().Trim();
 
 
             Console.Write("Date (YYYY-MM-DD): ");
@@ -139,14 +177,14 @@ namespace PatientAppointmentSystem
 
             {
 
-                Console.Write("Invalid date. Please try again (YYYY-MM-DD): ");
+                Console.Write("Invalid date format. Please try again (YYYY-MM-DD): ");
 
             }
 
 
             Console.Write("Time (e.g., 10:00 AM): ");
 
-            string time = Console.ReadLine();
+            string time = Console.ReadLine().Trim();
 
 
             appointments.Add(new Appointment
@@ -181,7 +219,7 @@ namespace PatientAppointmentSystem
 
             Console.Clear();
 
-            Console.WriteLine("--- All Appointments ---");
+            Console.WriteLine("--- All Appointments (Sorted by Date) ---");
 
 
             if (appointments.Count == 0)
@@ -196,22 +234,32 @@ namespace PatientAppointmentSystem
 
             {
 
-                Console.WriteLine($"{"ID",-4} {"Patient",-20} {"Doctor",-20} {"Date",-12} {"Time",-10}");
+                var sortedAppointments = appointments
 
-                Console.WriteLine(new string('-', 66));
+                .OrderBy(a => a.Date)
+
+                .ThenBy(a => a.Time)
+
+                .ToList();
 
 
-                foreach (var a in appointments)
+                Console.WriteLine($"{"ID",-4} {"Patient",-25} {"Doctor",-20} {"Date",-12} {"Time",-10}");
+
+                Console.WriteLine(new string('-', 71));
+
+
+                foreach (var a in sortedAppointments)
+
                 {
 
-                    Console.WriteLine($"{a.Id,-4} {a.PatientName,-20} {a.DoctorName,-20} {a.Date:yyyy-MM-dd,-12} {a.Time,-10}");
+                    Console.WriteLine($"{a.Id,-4} {a.PatientName,-25} {a.DoctorName,-20} {a.Date:yyyy-MM-dd,-12} {a.Time,-10}");
 
                 }
 
             }
 
 
-            Console.WriteLine("\nPress any key to return...");
+            Console.WriteLine("\nPress any key to return to main menu...");
 
             Console.ReadKey();
 
@@ -231,7 +279,7 @@ namespace PatientAppointmentSystem
 
             {
 
-                Console.WriteLine("No appointments to delete.");
+                Console.WriteLine("No appointments available to delete.");
 
                 Console.WriteLine("Press any key to return...");
 
@@ -241,8 +289,7 @@ namespace PatientAppointmentSystem
 
             }
 
-
-            ViewAppointments(); // Show list with IDs
+            ViewAppointments(); // Show current list with IDs
 
 
             Console.Write("\nEnter the ID of the appointment to delete: ");
@@ -251,7 +298,7 @@ namespace PatientAppointmentSystem
 
             {
 
-                var appt = appointments.Find(a => a.Id == id);
+                var appt = appointments.FirstOrDefault(a => a.Id == id);
 
                 if (appt != null)
 
@@ -267,7 +314,7 @@ namespace PatientAppointmentSystem
 
                 {
 
-                    Console.WriteLine("\nAppointment ID not found.");
+                    Console.WriteLine("\nNo appointment found with that ID.");
 
                 }
 
@@ -282,7 +329,99 @@ namespace PatientAppointmentSystem
             }
 
 
-            Console.WriteLine("Press any key to return...");
+            Console.WriteLine("Press any key to return to main menu...");
+
+            Console.ReadKey();
+
+        }
+
+
+        static void SearchByPatientName()
+
+        {
+
+            Console.Clear();
+
+            Console.WriteLine("--- Search Appointments by Patient Name ---");
+
+
+            if (appointments.Count == 0)
+
+            {
+
+                Console.WriteLine("No appointments available to search.");
+
+                Console.WriteLine("Press any key to return...");
+
+                Console.ReadKey();
+
+                return;
+
+            }
+
+
+            Console.Write("Enter patient name (or part of name): ");
+
+            string searchTerm = Console.ReadLine().Trim();
+
+
+            if (string.IsNullOrEmpty(searchTerm))
+
+            {
+
+                Console.WriteLine("\nSearch term cannot be empty.");
+
+                Console.WriteLine("Press any key to return...");
+
+                Console.ReadKey();
+
+                return;
+
+            }
+
+
+            var matches = appointments
+
+            .Where(a => a.PatientName.ToLower().Contains(searchTerm.ToLower()))
+
+            .OrderBy(a => a.Date)
+
+            .ThenBy(a => a.Time)
+
+            .ToList();
+
+
+            if (matches.Count == 0)
+
+            {
+
+                Console.WriteLine($"\nNo appointments found containing '{searchTerm}'.");
+
+            }
+
+            else
+
+            {
+
+                Console.WriteLine($"\nFound {matches.Count} matching appointment(s) (sorted by date):");
+
+                Console.WriteLine($"{"ID",-4} {"Patient",-25} {"Doctor",-20} {"Date",-12} {"Time",-10}");
+
+                Console.WriteLine(new string('-', 71));
+
+
+                foreach (var a in matches)
+
+                {
+
+                    Console.WriteLine($"{a.Id,-4} {a.PatientName,-25} {a.DoctorName,-20} {a.Date:yyyy-MM-dd,-12} {a.Time,-10}");
+
+                }
+
+            }
+
+
+            Console.WriteLine("\nPress any key to return to main menu...");
 
             Console.ReadKey();
 
